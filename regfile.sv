@@ -1,12 +1,7 @@
 
 
-module regfile import cpu_pkg::*; #(
-    parameter EC=32,
-    parameter BW=32,
-    parameter RF_ADDR_MSB=$clog2(EC)-1,
-    parameter RF_ADDR_BW = RF_ADDR_MSB+1,
-    parameter BYTES=BW/8
-)(
+module regfile import cpu_pkg::*; (
+    
     output logic [BW-1:0] r1_data,
     output logic [BW-1:0] r2_data,
 
@@ -31,18 +26,18 @@ module regfile import cpu_pkg::*; #(
     localparam RA_ADDR    = 5'd31;
     localparam BAD_INSTR_EXCEPTION_CODE = 5'd10; //exception code for bad isntruction
 
-    logic [BW-1:0] mem[0:EC-1]; //default creates 32 32-bit words
+    logic [BW-1:0] mem[0:RF_EC-1]; //default creates 32 32-bit words
     logic [BW-1:0] cause, epc;
 
     //check for oob
-    assign r1_data = ((32'(r1_addr) < EC)) ? mem[r1_addr] : ZERO_32;
+    assign r1_data = ((32'(r1_addr) < RF_EC)) ? mem[r1_addr] : ZERO_32;
 
     //r2data logic
     always_comb begin
 
         r2_data = ZERO_32; //latch guard, just in case
 
-        if(32'(r2_addr) < EC) begin //if in bounds
+        if(32'(r2_addr) < RF_EC) begin //if in bounds
             if(mfc0_en) begin //mfc0 read
                 unique case(r2_addr)
                     CAUSE_ADDR  : r2_data = cause;

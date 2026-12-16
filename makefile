@@ -54,7 +54,7 @@ FORCE:
 
 all: run
 
-#ensures that we rebuild if the ASM= changes (or any flags)from one run to another
+#ensures that we rebuild if the ASM= changes (or any flags) from one run to another
 $(FLAGS_FILE): FORCE | $(BUILD_DIR)
 	@printf '%s\n' "$$STAMP_TEXT" | cmp -s - $@ || printf '%s\n' "$$STAMP_TEXT" > $@
 

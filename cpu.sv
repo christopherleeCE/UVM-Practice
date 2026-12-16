@@ -132,10 +132,7 @@ module cpu import cpu_pkg::*; #(
         .addr(pc_addr),     .byte_en(4'b0)
     );
 
-    instr_reg #(
-        .BW(BW), .RF_EC(RF_EC), .ALU_OP_BW(ALU_OP_BW),
-        .SHAMT_BW(SHAMT_BW), .JMP_MSB(JMP_MSB), .IMM_BW(IMM_BW)
-    )instr_reg(
+    instr_reg instr_reg(
         //inputs
         .clk, .imem_rdata, .rst_,
         .equal, .not_equal, .stall_pipe,
@@ -151,10 +148,7 @@ module cpu import cpu_pkg::*; #(
     //do sign extension
     assign signed_imm = sign_ext_imm_en ? (BW)'($signed(imm)) : (BW)'($unsigned(imm));
 
-    regfile #(
-        .EC(RF_EC),
-        .BW(BW)
-    )regfile(
+    regfile regfile(
         .r1_data, .r2_data, .clk, .rst_, .wren_(rf_wren_s5_),
         .wdata(rf_wdata_s5), .waddr(rf_waddr_s5), .r1_addr,
         .r2_addr, .byte_en(byte_en_s5), .pc_addr, .jal,

@@ -1,14 +1,6 @@
 // instruction register and instruction decode
-module instr_reg import cpu_pkg::*; #(
-    parameter BW          = 32,
-    parameter RF_EC       = 32,
-    parameter RF_ADDR_MSB = $clog2(RF_EC)-1,
-    parameter ALU_OP_BW   = 4,
-    parameter SHAMT_BW    = 5,
-    parameter JMP_MSB     = 25,
-    parameter IMM_BW      = 16,
-    parameter BYTES       = BW/8
-)(
+module instr_reg import cpu_pkg::*; (
+    
     input logic          clk,
     input logic [BW-1:0] imem_rdata,
     input logic          rst_,

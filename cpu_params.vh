@@ -13,5 +13,6 @@ localparam DMEM_BASE_ADDR   = 32'h4000_0000;
 localparam RF_EC            = 32;
 localparam RF_ADDR_MSB      = $clog2(RF_EC)-1;
 localparam RF_ADDR_BW       = RF_ADDR_MSB+1;
+localparam BYTES            = BW/8;
 
 `endif
