@@ -1,0 +1,7 @@
+logs/
+build_sva/
+*.txt
+*.hex
+*.vcd
+*.fst
+coverage.dat
