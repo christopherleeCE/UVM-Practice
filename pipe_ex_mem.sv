@@ -1,6 +1,6 @@
 
 module pipe_ex_mem import cpu_pkg::*; (
-    input clk, input rst_,
+    input logic clk, input logic rst_,
 
     input logic [BW-1:0] alu_out,               output logic [BW-1:0] alu_out_s4,
     input logic atomic_s3,                      output logic atomic_s4,

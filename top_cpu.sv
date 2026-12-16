@@ -49,6 +49,27 @@ string reg_names [0:31] = '{
 
     assign top_exception = cpu.exception;
 
+    // initial begin
+    //     $display(`GOLD_FILE); 
+    //     for(int i = 0; i < 32; i++) begin
+    //         $display("vh: %h", gold_regfile[i]);
+    //     end
+    // end
+
+    // initial begin
+    //     $warning();
+    //     $error();
+    //     $fatal(1, "TEST FATAL");
+    // end
+
+    // logic [7:0] a;
+    // logic [3:0] b;
+
+    // lint_test u_lint_test (
+    //     .a,
+    //     .b
+    // );
+
     //parse the mem init files from the plusarg
     initial begin
 
@@ -88,62 +109,59 @@ string reg_names [0:31] = '{
         end
     end
 
-   always @ ( * ) 
-   begin 
-      if ( ( rst_ == 1'b1 ) && ( top_exception == 1'b1 ) && ( halt == 1'b0 ) ) begin
-        //$display("[rst_, top_exception, halt]= [%b, %b, %b]", rst_, top_exception, halt);
-      end
-   end
-
-   always @ ( negedge clk )
-   begin
-     if (halt)
-        #50
-       $finish;
-   end
-
-  always @(negedge clk) begin
-    // $display("pc: %h", top_cpu.cpu.pc_addr);
-    // $display("regfile @ %0t", $time);
-    // dump_regfile();
-    // $write("========================\n\n\n");
-  end
-
-  final begin
-    $display("final regfile");
-    $writememh("./dmem_dump.hex", top_cpu.cpu.dmem.mem);
-    dump_regfile();
-    assert(gold_regfile === top_cpu.cpu.regfile.mem) 
-    else begin 
-      $display("expected regfile");
-      dump_gold_regfile();
-      for(int i = 0; i < 32; i++) begin
-        if(gold_regfile[i] !== top_cpu.cpu.regfile.mem[i]) begin
-          $display("%s mismatch, [gold, dut] = [%h, %h]", reg_names[i], gold_regfile[i], top_cpu.cpu.regfile.mem[i]);
-        end
-      end
-      $error("\nbad regfile... expected regfile above");
+    always @(negedge clk) begin
+        if (halt)
+            #50
+        $finish;
     end
-  end
 
-  function void dump_regfile();
-    for (int index = 0; index < 32; index++) begin
-      if((index % 8) == 0 && (index != 0)) begin $write("\n"); end
-      $write("\t%5s:%8h",reg_names[index], cpu.regfile.mem[index]);
-    end $write("\n\n");
-  endfunction
+    always @(negedge clk) begin
+        // $display("pc: %h", top_cpu.cpu.pc_addr);
+        // $display("regfile @ %0t", $time);
+        // dump_regfile();
+        // $write("========================\n\n\n");
+    end
 
-  function void dump_gold_regfile();
-    for (int index = 0; index < 32; index++) begin
-      if((index % 8) == 0 && (index != 0)) begin $write("\n"); end
-      $write("\t%5s:%8h",reg_names[index], gold_regfile[index]);
-    end $write("\n\n");
-  endfunction
+    final begin
 
-  //initial
-  //begin
-  //  $dumpfile("cpu_waves.vcd");      // dump the waves to view on your laptop
-  //  $dumpvars(0,top_cpu);
-  //end
+        $writememh("./dmem_dump.hex", top_cpu.cpu.dmem.mem);
+
+        $display("final regfile");
+        dump_regfile();
+
+        assert(gold_regfile === top_cpu.cpu.regfile.mem) begin
+            $display("regfiles match");
+
+        end else begin 
+            $display("expected regfile");
+            dump_gold_regfile();
+
+            for(int i = 0; i < 32; i++) begin
+                if(gold_regfile[i] !== top_cpu.cpu.regfile.mem[i]) begin
+                $display("%s mismatch, [gold, dut] = [%h, %h]", reg_names[i], gold_regfile[i], top_cpu.cpu.regfile.mem[i]);
+                end
+            end
+
+            $error("\nbad regfile... expected regfile above");
+        end
+    end
+
+    function void dump_regfile();
+        for (int index = 0; index < 32; index++) begin
+
+            if((index % 8) == 0 && (index != 0)) begin $write("\n"); end
+            $write("\t%5s:%8h",reg_names[index], cpu.regfile.mem[index]);
+
+        end $write("\n\n");
+    endfunction
+
+    function void dump_gold_regfile();
+        for (int index = 0; index < 32; index++) begin
+
+            if((index % 8) == 0 && (index != 0)) begin $write("\n"); end
+            $write("\t%5s:%8h",reg_names[index], gold_regfile[index]);
+
+        end $write("\n\n");
+    endfunction
 endmodule
 
