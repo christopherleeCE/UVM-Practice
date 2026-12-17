@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-set -e #exit on fail
 
 # ---- Colors ----
 RESET='\033[0m'
@@ -31,8 +30,8 @@ for test in "${tests[@]}"; do
     build_log="./logs/build.log"
     sim_log="./logs/sim.log"
 
-    compile_warnings=$(grep -oP '(?<=Exiting due to )[0-9]+(?= warning\(s\))' "$build_log" | tail -1)
-    compile_errors=$(grep -oP '(?<=Exiting due to )[0-9]+(?= error\(s\))' "$build_log" | tail -1)
+    compile_warnings=$(grep -oP '(?<=Exiting due to )[0-9]+(?= warning\(s\))' "$build_log" | tail -1) || true
+    compile_errors=$(grep -oP '(?<=Exiting due to )[0-9]+(?= error\(s\))' "$build_log" | tail -1) || true
 
     #|| true supresses non-zero exit status of grep
     sim_warnings=$(grep -c '%Warning:' "$sim_log") || true
