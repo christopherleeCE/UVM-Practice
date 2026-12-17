@@ -9,15 +9,36 @@ SHELL       := /bin/bash
 .SHELLFLAGS := -o pipefail -c
 
 #":=" evaluates immediately (once); "=" evaluates every time it's used.
-SRC_FILES := $(wildcard ./*.sv)
-BUILD_DIR := ./build_sva
+UVM_HOME  := /home/user/src/uvm
+UVM		  ?= 0
+SVA_BUILD_DIR := ./build_sva
+UVM_BUILD_DIR := ./build_uvm
+
+ifeq ($(UVM),0)
+	BUILD_DIR := $(SVA_BUILD_DIR)
+else
+	BUILD_DIR := $(UVM_BUILD_DIR)
+endif
+
 ASM_DIR	  := ./programs
 LOG_DIR	  := ./logs
 SIM_EXE   := $(BUILD_DIR)/sim
+RTL_DIR	  := ./rtl
+RTL_FILES := $(wildcard $(RTL_DIR)/*.sv)
+
+ifeq ($(UVM),0)
+    TB_FILES := $(wildcard ./sva_tb/*.sv)
+else
+    TB_FILES := $(UVM_HOME)/src/uvm_pkg.sv \
+                ./uvm_tb/uvm_tb_pkg.sv \
+                ./uvm_tb/uvm_tb.sv
+endif
+
+SRC_FILES := $(RTL_FILES) $(TB_FILES)
 
 #?= means defining a default value
 VERILATOR ?= verilator
-TOP       ?= top_cpu
+TOP       ?= sva_tb
 SEED      ?= 1
 TRACE     ?= 1
 COVERAGE  ?= 0
@@ -30,13 +51,19 @@ GOLD_FILE := $(ASM_DIR)/$(ASM).vh
 $(ASM_DIR)/%_i.txt $(ASM_DIR)/%_d.txt $(ASM_DIR)/%_l.txt &: $(ASM_DIR)/%.s
 	rm -f $(ASM_DIR)/*_i.txt $(ASM_DIR)/*_d.txt $(ASM_DIR)/*_l.txt
 	$(ASSEMBLER) $<
-		 
+
 #both lint and build
-COMMON_FLAGS := --timing --assert -sv --top-module $(TOP) \
+COMMON_FLAGS := -I./rtl --timing --assert -sv --top-module $(TOP) \
                 '+define+GOLD_FILE="$(GOLD_FILE)"' -Wno-WIDTHEXPAND
 
+ifeq ($(UVM), 1)
+	COMMON_FLAGS += +incdir+$(UVM_HOME)/src
+	COMMON_FLAGS += -Wno-fatal
+	UVM_DPI_FLAGS := $(UVM_HOME)/src/dpi/uvm_dpi.cc -CFLAGS -DUVM_DPI_NO_PLI
+endif
+
 #just build
-VFLAGS := $(COMMON_FLAGS) --binary -Mdir $(BUILD_DIR) -o sim
+VFLAGS := $(COMMON_FLAGS) $(UVM_DPI_FLAGS) --vpi --binary -j 0 -Mdir $(BUILD_DIR) -o sim
 
 ifeq ($(TRACE),1)
   VFLAGS += --trace-vcd
@@ -76,10 +103,6 @@ lint: | $(LOG_DIR)
 
 #only runs when called explicitly, cleans files including work folder
 clean:
-	rm -rf $(BUILD_DIR) $(ASM_OUT) *.fst *.vcd coverage.dat
-
-
-
-
+	rm -rf $(SVA_BUILD_DIR) $(UVM_BUILD_DIR) $(ASM_OUT) *.fst *.vcd coverage.dat
 
 

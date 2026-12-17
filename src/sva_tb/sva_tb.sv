@@ -1,5 +1,5 @@
 
-module top_cpu import cpu_pkg::*; ();
+module sva_tb import cpu_pkg::*; ();
 
 string reg_names [0:31] = '{
     "$zero",  // 0
@@ -116,7 +116,7 @@ string reg_names [0:31] = '{
     end
 
     always @(negedge clk) begin
-        // $display("pc: %h", top_cpu.cpu.pc_addr);
+        // $display("pc: %h", cpu.pc_addr);
         // $display("regfile @ %0t", $time);
         // dump_regfile();
         // $write("========================\n\n\n");
@@ -124,12 +124,12 @@ string reg_names [0:31] = '{
 
     final begin
 
-        $writememh("./logs/dmem_dump.hex", top_cpu.cpu.dmem.mem);
+        $writememh("./logs/dmem_dump.hex", cpu.dmem.mem);
 
         $display("final regfile");
         dump_regfile();
 
-        assert(gold_regfile === top_cpu.cpu.regfile.mem) begin
+        assert(gold_regfile === cpu.regfile.mem) begin
             $display("regfiles match");
 
         end else begin 
@@ -137,8 +137,8 @@ string reg_names [0:31] = '{
             dump_gold_regfile();
 
             for(int i = 0; i < 32; i++) begin
-                if(gold_regfile[i] !== top_cpu.cpu.regfile.mem[i]) begin
-                $display("%s mismatch, [gold, dut] = [%h, %h]", reg_names[i], gold_regfile[i], top_cpu.cpu.regfile.mem[i]);
+                if(gold_regfile[i] !== cpu.regfile.mem[i]) begin
+                $display("%s mismatch, [gold, dut] = [%h, %h]", reg_names[i], gold_regfile[i], cpu.regfile.mem[i]);
                 end
             end
 

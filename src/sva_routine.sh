@@ -65,7 +65,8 @@ for test in "${tests[@]}"; do
     fi
 done
 
-echo -e "${MAGENTA}Summary Report...${RESET}"
+echo -e "${MAGENTA}\nSummary Report...${RESET}"
+echo -e "${CYAN}================================${RESET}"
 
 if [[ "$failed" == true ]]; then
     echo -e "${RED}$report${RESET}"
