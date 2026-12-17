@@ -1,4 +1,5 @@
-#!/bin/bash
+#!/usr/bin/env bash
+set -e #exit on fail
 
 # ---- Colors ----
 RESET='\033[0m'
@@ -30,25 +31,21 @@ for test in "${tests[@]}"; do
     build_log="./logs/build.log"
     sim_log="./logs/sim.log"
 
-    # Compile counts
     compile_warnings=$(grep -oP '(?<=Exiting due to )[0-9]+(?= warning\(s\))' "$build_log" | tail -1)
     compile_errors=$(grep -oP '(?<=Exiting due to )[0-9]+(?= error\(s\))' "$build_log" | tail -1)
 
-    # Simulation counts
-    sim_warnings=$(grep -c '%Warning:' "$sim_log")
-    sim_errors=$(grep -c '%Error:' "$sim_log")
-    sim_fatals=$(grep -c '%Fatal:' "$sim_log")
+    #|| true supresses non-zero exit status of grep
+    sim_warnings=$(grep -c '%Warning:' "$sim_log") || true
+    sim_errors=$(grep -c '%Error:' "$sim_log") || true
+    sim_fatals=$(grep -c '%Fatal:' "$sim_log") || true
 
-    # Default empty compile results to zero
     compile_warnings=${compile_warnings:-0}
     compile_errors=${compile_errors:-0}
 
-    # Total counts
     errors=$((compile_errors + sim_errors))
     warnings=$((compile_warnings + sim_warnings))
     fatals=$sim_fatals
 
-    # Store results
     results["$test"]="$errors $warnings $fatal"
 
     tmp="[E, W, F] = [$errors, $warnings, $fatals]"

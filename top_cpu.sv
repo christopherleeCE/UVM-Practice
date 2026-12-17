@@ -77,8 +77,8 @@ string reg_names [0:31] = '{
             $error("Missing +FILE=<filename> plusarg, ex: if prog.s then enter 'prog'");
         end
 
-        i_filename = $sformatf("%s_i.txt", base_filename);
-        d_filename = $sformatf("%s_d.txt", base_filename);
+        i_filename = $sformatf("./programs/%s_i.txt", base_filename);
+        d_filename = $sformatf("./programs/%s_d.txt", base_filename);
         $readmemh(i_filename,cpu.imem.mem); // loading the memory
         $readmemh(d_filename,cpu.dmem.mem); // loading the memory
 
