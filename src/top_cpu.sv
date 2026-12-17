@@ -86,7 +86,7 @@ string reg_names [0:31] = '{
 
     //wavedump
     initial begin
-        $dumpfile("dump.vcd");
+        $dumpfile("./logs/dump.vcd");
         $dumpvars();
     end
 
@@ -124,7 +124,7 @@ string reg_names [0:31] = '{
 
     final begin
 
-        $writememh("./dmem_dump.hex", top_cpu.cpu.dmem.mem);
+        $writememh("./logs/dmem_dump.hex", top_cpu.cpu.dmem.mem);
 
         $display("final regfile");
         dump_regfile();

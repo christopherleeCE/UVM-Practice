@@ -1,9 +1,4 @@
 src/logs/
 src/build_sva/
 src/work/
-src/*.txt
-src/*.hex
-src/*.vcd
-src/*.fst
-src/*.log
-src/coverage.dat
+src/programs/*.txt
