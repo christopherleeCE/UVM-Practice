@@ -9,7 +9,7 @@ SHELL		:= /bin/bash
 .SHELLFLAGS	:= -o pipefail -c
 
 VERILATOR	:= verilator
-UVM_HOME	:= /home/user/src/uvm
+UVM_HOME	:= /home/username/src/uvm
 UVM			?= 0
 SEED		?= 1
 TRACE		?= 1
