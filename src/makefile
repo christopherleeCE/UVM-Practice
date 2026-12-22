@@ -49,7 +49,7 @@ $(ASM_DIR)/%_i.txt $(ASM_DIR)/%_d.txt $(ASM_DIR)/%_l.txt &: $(ASM_DIR)/%.s
 
 #both lint and build
 COMMON_FLAGS := -I./rtl --timing --assert -sv --top-module $(TOP) \
-                '+define+GOLD_FILE="$(GOLD_FILE)"' -Wno-WIDTHEXPAND
+                '+define+GOLD_FILE="$(GOLD_FILE)"' -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC
 
 ifeq ($(UVM), 1)
 	COMMON_FLAGS += +incdir+$(UVM_HOME)/src
