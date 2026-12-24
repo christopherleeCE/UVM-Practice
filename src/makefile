@@ -31,8 +31,7 @@ else
 	TOP ?= uvm_tb
 	BUILD_DIR := $(UVM_BUILD_DIR)
 	TB_FILES := $(UVM_HOME)/src/uvm_pkg.sv \
-				./uvm_tb/uvm_tb_pkg.sv \
-				./uvm_tb/uvm_tb.sv
+				$(wildcard ./uvm_tb/*.sv)
 endif
 
 RTL_FILES	:= $(wildcard $(RTL_DIR)/*.sv)

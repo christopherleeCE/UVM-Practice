@@ -5,6 +5,11 @@ package uvm_tb_pkg;
     import uvm_pkg::*;
     `include "uvm_macros.svh"
 
+    `include "uvm_tb/rf_transaction.svh"
+    `include "uvm_tb/rf_driver.svh"
+    `include "uvm_tb/rf_monitor.svh"
+    `include "uvm_tb/rf_coverage.svh"
+
     class my_txn extends uvm_sequence_item;
         rand bit [7:0] data;
         `uvm_object_utils(my_txn)
