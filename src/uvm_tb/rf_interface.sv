@@ -20,6 +20,4 @@ interface rf_interface(input bit clk);
     logic                 mtc0_en;
     logic                 exception;
 
-    
-    
 endinterface

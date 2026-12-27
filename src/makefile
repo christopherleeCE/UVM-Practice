@@ -14,6 +14,7 @@ UVM			?= 0
 SEED		?= 1
 TRACE		?= 1
 COVERAGE	?= 0
+VERBOSITY	?= UVM_MEDIUM
 ASM			?= gold1
 ASSEMBLER	?= $(ASM_DIR)/assembler
 
@@ -34,6 +35,7 @@ else
 				$(wildcard ./uvm_tb/*.sv)
 endif
 
+HDR_FILES	:= $(wildcard ./rtl/*.svh ./uvm_tb/*.svh ./sva_tb/*.svh)
 RTL_FILES	:= $(wildcard $(RTL_DIR)/*.sv)
 SRC_FILES	:= $(RTL_FILES) $(TB_FILES)
 GOLD_FILE	:= $(ASM_DIR)/$(ASM).vh
@@ -84,12 +86,12 @@ $(LOG_DIR) $(BUILD_DIR):
 	mkdir -p $@
 
 #log and build dir just need to be there, date modified not checked
-$(SIM_EXE): $(SRC_FILES) $(GOLD_FILE) $(MAKEFILE) $(FLAGS_FILE) | $(LOG_DIR) $(BUILD_DIR)
+$(SIM_EXE): $(SRC_FILES) $(HDR_FILES) $(GOLD_FILE) $(MAKEFILE) $(FLAGS_FILE) | $(LOG_DIR) $(BUILD_DIR)
 	$(VERILATOR) $(VFLAGS) $(SRC_FILES) 2>&1 | tee $(LOG_DIR)/build.log
 
 #check sim.exe rule, and mem init rules, if out of date rerun sim.exe
 run: $(SIM_EXE) $(ASM_DIR)/$(ASM)_i.txt $(ASM_DIR)/$(ASM)_d.txt $(ASM_DIR)/$(ASM)_l.txt | $(LOG_DIR)
-	./$(SIM_EXE) +FILE=$(ASM) +verilator+seed+$(SEED) 2>&1 | tee $(LOG_DIR)/sim.log
+	./$(SIM_EXE) +FILE=$(ASM) +verilator+seed+$(SEED) +UVM_VERBOSITY=$(VERBOSITY) 2>&1 | tee $(LOG_DIR)/sim.log
 
 #only runs when called explicitly, runs lint
 lint: | $(LOG_DIR)
