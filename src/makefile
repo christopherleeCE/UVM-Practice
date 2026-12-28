@@ -11,7 +11,7 @@ SHELL		:= /bin/bash
 VERILATOR	:= verilator
 UVM_HOME	:= $(HOME)/src/uvm-verilator
 UVM			?= 0
-SEED		?= 1
+SEED 		?= $(shell date +%s)
 TRACE		?= 1
 COVERAGE	?= 0
 VERBOSITY	?= UVM_MEDIUM
@@ -49,7 +49,7 @@ $(ASM_DIR)/%_i.txt $(ASM_DIR)/%_d.txt $(ASM_DIR)/%_l.txt &: $(ASM_DIR)/%.s
 	$(ASSEMBLER) $<
 
 #both lint and build
-COMMON_FLAGS := -I./rtl --timing --assert -sv --top-module $(TOP) \
+COMMON_FLAGS := -I./rtl --timing --timescale 1ns/1ps --assert -sv --top-module $(TOP) \
                 '+define+GOLD_FILE="$(GOLD_FILE)"' -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC
 
 ifeq ($(UVM), 1)

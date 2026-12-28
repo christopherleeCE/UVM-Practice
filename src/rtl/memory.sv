@@ -28,7 +28,7 @@ module memory import cpu_pkg::*; #(
         (byte_en == 4'b11) ||
         (byte_en == 4'b1);
 
-    always @(posedge clk) begin
+    always_ff @(posedge clk) begin
         if(!wren_ && valid_be && valid_addr) begin
             if(byte_en[0]) begin mem[addr_norm][7:0]   <= wdata[7:0]; end
             if(byte_en[1]) begin mem[addr_norm][15:8]  <= wdata[15:8]; end

@@ -4,43 +4,43 @@ class rf_coverage extends uvm_subscriber #(rf_transaction);
 
     `uvm_component_utils(rf_coverage)
 
-    rf_transaction trxn;
+    rf_transaction trx;
 
     covergroup cg_rf_transaction;
 
-        cp_r1_addr: coverpoint trxn.r1_addr{
+        cp_r1_addr: coverpoint trx.r1_addr{
             bins zero     = {0};
             bins ra       = {31};
             bins others[] = {[1:30]};
         }
 
-        cp_r2_addr: coverpoint trxn.r2_addr iff(!trxn.mfc0_en){
+        cp_r2_addr: coverpoint trx.r2_addr iff(!trx.mfc0_en){
             bins zero     = {0};
             bins ra       = {31};
             bins others[] = {[1:30]};
         }
 
-        cp_mfc0_addr: coverpoint trxn.r2_addr iff(trxn.mfc0_en){
+        cp_mfc0_addr: coverpoint trx.r2_addr iff(trx.mfc0_en){
             bins cause = {13};
             bins epc   = {14};
             bins other = {[0:12], [15:31]};
         }
 
         //non mtc0 writes
-        cp_waddr: coverpoint trxn.waddr iff(!trxn.wren_ && !trxn.mtc0_en){
+        cp_waddr: coverpoint trx.waddr iff(!trx.wren_ && !trx.mtc0_en){
             bins zero     = {0};
             bins ra       = {31};
             bins others[] = {[1:30]};
         }
 
         //mtc0 writes
-        cp_mtc0_addr: coverpoint trxn.waddr iff(trxn.mtc0_en && !trxn.exception){
+        cp_mtc0_addr: coverpoint trx.waddr iff(trx.mtc0_en && !trx.exception){
             bins cause = {13};
             bins epc   = {14};
             bins other = {[0:12], [15:31]};
         }
 
-        cp_wdata: coverpoint trxn.wdata iff (!trxn.wren_){
+        cp_wdata: coverpoint trx.wdata iff (!trx.wren_){
             bins zero      = {32'h0000_0000};
             bins ones      = {32'hFFFF_FFFF};
             bins byte_only = {[32'h0000_0001 : 32'h0000_00FF]};
@@ -48,30 +48,30 @@ class rf_coverage extends uvm_subscriber #(rf_transaction);
             bins upper     = {[32'h0001_0000 : 32'hFFFF_FFFE]};
         }
 
-        cp_byte_en: coverpoint trxn.byte_en iff(!trxn.wren_){
+        cp_byte_en: coverpoint trx.byte_en iff(!trx.wren_){
             bins byte_mask = {4'b0001};
             bins half_mask = {4'b0011};
             bins word_mask = {4'b1111};
             bins other_mask = default;
         }
 
-        cp_jal:     coverpoint trxn.jal;
-        cp_expn:    coverpoint trxn.exception;
-        cp_wren_:   coverpoint trxn.wren_;
-        cp_mfc0_en: coverpoint trxn.mfc0_en;
-        cp_mtc0_en: coverpoint trxn.mtc0_en;
+        cp_jal:     coverpoint trx.jal;
+        cp_expn:    coverpoint trx.exception;
+        cp_wren_:   coverpoint trx.wren_;
+        cp_mfc0_en: coverpoint trx.mfc0_en;
+        cp_mtc0_en: coverpoint trx.mtc0_en;
 
         //this section could be done with two coverpoints,
         //pc_jal iff(jal) and pc_expn iff(expn)
         //but i just wanted to practice the syntax here
-        cp_pc: coverpoint trxn.pc_addr{
+        cp_pc: coverpoint trx.pc_addr{
             bins zero   = {32'h0000_0000};
             bins ones   = {32'hFFFF_FFFF};
             bins others = {[32'h0000_0001 : 32'hFFFF_FFFE]};
         }
 
         //this creats cross for pc and jal, ignore if jal is zero
-        x_pc_jal: cross cp_pc, cp_jal iff(!trxn.mtc0_en){
+        x_pc_jal: cross cp_pc, cp_jal iff(!trx.mtc0_en){
             ignore_bins no_jal = binsof(cp_jal) intersect{0};
         }
 
@@ -81,8 +81,8 @@ class rf_coverage extends uvm_subscriber #(rf_transaction);
         }
 
         //write and read same reg
-        cp_rdwr_r1: coverpoint(trxn.r1_addr == trxn.waddr) iff(!trxn.wren_);
-        cp_rdwr_r2: coverpoint(trxn.r2_addr == trxn.waddr) iff(!trxn.wren_);
+        cp_rdwr_r1: coverpoint(trx.r1_addr == trx.waddr) iff(!trx.wren_);
+        cp_rdwr_r2: coverpoint(trx.r2_addr == trx.waddr) iff(!trx.wren_);
 
 
         //TODO review these, add more maybe
@@ -101,7 +101,7 @@ class rf_coverage extends uvm_subscriber #(rf_transaction);
     endfunction
 
     virtual function void write(rf_transaction t);
-        trxn = t;
+        trx = t;
         cg_rf_transaction.sample();
     endfunction
 

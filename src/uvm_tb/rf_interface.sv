@@ -20,4 +20,19 @@ interface rf_interface(input bit clk);
     logic                 mtc0_en;
     logic                 exception;
 
+    //input to the interface from dut, sample irhgt b4 clk edge
+    clocking mntr_cb @(posedge clk);
+        default input #1step;
+        input wren_, wdata, waddr, r1_addr, r2_addr, byte_en,
+            pc_addr, jal, mfc0_en, mtc0_en, exception,
+            r1_data, r2_data;
+    endclocking
+
+    task pulse_reset(int cycles = 2);
+        @(negedge clk);
+        rst_ <= 0;
+        repeat (cycles) @(negedge clk);
+        rst_ <= 1;
+    endtask
+
 endinterface

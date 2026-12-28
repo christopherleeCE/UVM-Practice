@@ -18,32 +18,32 @@ class rf_driver extends uvm_driver #(rf_transaction);
     endfunction
 
     virtual task run_phase(uvm_phase phase);
-        rf_transaction trxn;
+        rf_transaction trx;
 
         //_verilator is 2 state so the thrid = should be unessisary
         wait(vif.rst_ === 1'b1);
 
         forever begin
-            seq_item_port.get_next_item(trxn);
+            seq_item_port.get_next_item(trx);
 
             //align clk
             @(posedge vif.clk);
-            vif.wren_ <= trxn.wren_;
-            vif.wdata <= trxn.wdata;
-            vif.waddr <= trxn.waddr;
-            vif.r1_addr <= trxn.r1_addr;
-            vif.r2_addr <= trxn.r2_addr;
-            vif.byte_en <= trxn.byte_en;
-            vif.pc_addr <= trxn.pc_addr;
-            vif.jal <= trxn.jal;
-            vif.mfc0_en <= trxn.mfc0_en;
-            vif.mtc0_en <= trxn.mtc0_en;
-            vif.exception <= trxn.exception;
+            vif.wren_ <= trx.wren_;
+            vif.wdata <= trx.wdata;
+            vif.waddr <= trx.waddr;
+            vif.r1_addr <= trx.r1_addr;
+            vif.r2_addr <= trx.r2_addr;
+            vif.byte_en <= trx.byte_en;
+            vif.pc_addr <= trx.pc_addr;
+            vif.jal <= trx.jal;
+            vif.mfc0_en <= trx.mfc0_en;
+            vif.mtc0_en <= trx.mtc0_en;
+            vif.exception <= trx.exception;
 
             //sample on negedge, before we clear mfc0_en
             @(negedge vif.clk);
-            trxn.r1_data = vif.r1_data;
-            trxn.r2_data = vif.r2_data;
+            trx.r1_data = vif.r1_data;
+            trx.r2_data = vif.r2_data;
 
             //write done, zero out are en's
             @(posedge vif.clk);

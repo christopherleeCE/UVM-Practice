@@ -2,7 +2,8 @@ class rf_test extends uvm_test;
 
     `uvm_component_utils(rf_test)
 
-    rf_env m_top_env;
+    virtual rf_interface vif;
+    rf_env env;
 
     function new(string name, uvm_component parent);
         super.new(name, parent);
@@ -10,19 +11,30 @@ class rf_test extends uvm_test;
 
     virtual function void build_phase(uvm_phase phase);
         super.build_phase(phase);
-        m_top_env = rf_env::type_id::create("m_top_env", this);
+        env = rf_env::type_id::create("env", this);
+
+        if (!uvm_config_db #(virtual rf_interface)::get(this, "", "vif", vif))
+            `uvm_fatal(get_type_name(), "no vif")
+
     endfunction
 
     virtual function void end_of_elaboration_phase(uvm_phase phase);
         uvm_top.print_topology();
     endfunction
 
-    //for now test is just one sequence, TODO change this, its inefficent
     virtual task run_phase(uvm_phase phase);
-        rf_sequence m_seq = rf_sequence::type_id::create("m_seq");
+        rf_rand_seq rand_seq = rf_rand_seq::type_id::create("rand_seq");
+        rf_sweep_seq sweep_seq = rf_sweep_seq::type_id::create("sweep_seq");
 
         phase.raise_objection(this);
-        m_seq.start(m_top_env.m_agent.m_sequencer);
+        for(int i = 0; i < 10; i++) begin
+            `uvm_info("RUN_INFO", $sformatf("starting run %0d", i), UVM_HIGH)
+            rand_seq.start(env.agt.sqr);
+            `uvm_info("RUN_INFO", "finished random sequence, pulsing reset", UVM_HIGH)
+            vif.pulse_reset($urandom_range(10,1));
+            `uvm_info("RUN_INFO", "sweeping regesters...", UVM_HIGH)
+            sweep_seq.start(env.agt.sqr);
+        end
         phase.drop_objection(this);
     endtask
 

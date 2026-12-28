@@ -16,7 +16,7 @@ module pipe_ex_mem import cpu_pkg::*; (
     input logic mtc0_en_s3,                     output logic mtc0_en_s4
 );
 
-always @(posedge clk or negedge rst_) begin
+always_ff @(posedge clk or negedge rst_) begin
     if(!rst_) begin
 
         alu_out_s4 <= (BW)'(1'b0);

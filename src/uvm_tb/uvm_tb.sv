@@ -1,4 +1,7 @@
 
+//TODO, speed up sim
+//TODO, coverage
+
 module uvm_tb;
 
     import uvm_pkg::*;
@@ -34,19 +37,20 @@ module uvm_tb;
 
     initial begin
         //configure handle
-        uvm_config_db #(virtual rf_interface)::set(null, "uvm_test_top.*", "vif", rf_if);
+        uvm_config_db #(virtual rf_interface)::set(null, "uvm_test_top*", "vif", rf_if);
         run_test("rf_test");
     end
 
     initial begin
-        $dumpfile("logs/dump.vcd");
+        `uvm_info("SEED", $sformatf("seed=%0d", $get_initial_random_seed), UVM_NONE)
+        $dumpfile("logs/dump.fst");
         $dumpvars;
     end
 
     /*
     run_test("reg_test") instantiates reg_test, and UVM always names thetop-level test instance uvm_test_top, regardless of the class's actual name
     reg_test owns m_top_env, a reg_env
-    reg_env owns m_agent, a reg_agent
+    reg_env owns agt, a reg_agent
     reg_agent owns m_driver, the actual reg_driver instance asking for vif
     */
 

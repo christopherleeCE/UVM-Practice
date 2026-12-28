@@ -25,7 +25,7 @@ module pipe_id_ex import cpu_pkg::*; (
     input logic stall_pipe //only need here, idk its jank
 );
 
-always @(posedge clk or negedge rst_) begin
+always_ff @(posedge clk or negedge rst_) begin
     if(!rst_) begin
 
         atomic_s3 <= 1'b0;

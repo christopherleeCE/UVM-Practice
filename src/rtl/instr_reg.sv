@@ -347,6 +347,7 @@ module instr_reg import cpu_pkg::*; (
                 if(rs == (RF_ADDR_MSB+1)'(4)) begin //mtc0
                     mtc0_en = 1'b1; 
                     alu_op = ALU_PASS2;
+                    rf_wren_ = 1'b0;
                 end else if(rs == RF_ADDR_ZERO) begin //mfc0
                     mfc0_en = 1'b1; 
                     alu_op = ALU_PASS2;

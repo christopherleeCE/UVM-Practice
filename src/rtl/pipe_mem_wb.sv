@@ -14,7 +14,7 @@ module pipe_mem_wb import cpu_pkg::*; (
     input logic mtc0_en_s4,                     output logic mtc0_en_s5
 );
 
-always @(posedge clk or negedge rst_) begin
+always_ff @(posedge clk or negedge rst_) begin
     if(!rst_) begin
 
         alu_out_s5 <= (BW)'(1'b0);

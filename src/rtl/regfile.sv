@@ -20,12 +20,6 @@ module regfile import cpu_pkg::*; (
     input logic                 exception
 );
 
-    localparam CAUSE_ADDR = 5'd13;
-    localparam EPC_ADDR   = 5'd14;
-    localparam ADDR_ZERO  = (RF_ADDR_BW)'(1'b0);
-    localparam RA_ADDR    = 5'd31;
-    localparam BAD_INSTR_EXCEPTION_CODE = 5'd10; //exception code for bad isntruction
-
     logic [BW-1:0] mem[0:RF_EC-1]; //default creates 32 32-bit words
     logic [BW-1:0] cause, epc;
 
@@ -55,7 +49,7 @@ module regfile import cpu_pkg::*; (
         end
     end
 
-    always @(posedge clk or negedge rst_) begin
+    always_ff @(posedge clk or negedge rst_) begin
         if(!rst_) begin
             cause <= ZERO_32;
             epc <= ZERO_32;
@@ -64,14 +58,14 @@ module regfile import cpu_pkg::*; (
             cause <= {25'h0, BAD_INSTR_EXCEPTION_CODE, 2'h0};
             epc <= pc_addr - ONE_32;
 
-        end else if(mtc0_en) begin 
+        end else if(!wren_ && mtc0_en) begin 
             if(waddr == CAUSE_ADDR) begin cause <= wdata; end
             if(waddr == EPC_ADDR)   begin epc <= wdata; end
             
         end
     end
 
-    always @(posedge clk or negedge rst_) begin
+    always_ff @(posedge clk or negedge rst_) begin
         if(!rst_) begin
             for(int i = 0; i < 32; i++) begin
                 mem[i] <= ZERO_32;
@@ -86,9 +80,10 @@ module regfile import cpu_pkg::*; (
                     mem[waddr] <= wdata;
                 end
             end
-            if(jal) begin
-                mem[RA_ADDR] <= pc_addr + ONE_32;
-            end
+        end
+
+        if(jal) begin
+            mem[RA_ADDR] <= pc_addr + ONE_32;
         end
     end
 endmodule
