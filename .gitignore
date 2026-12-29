@@ -1,5 +1,5 @@
 src/logs/
-src/build_sva/
-src/build_uvm/
+src/build_sva*/
+src/build_uvm*/
 src/work/
 src/programs/*.txt

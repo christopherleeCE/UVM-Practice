@@ -1,0 +1,1 @@
+make UVM=1 MODE=fast-sim VERBOSITY=UVM_LOW

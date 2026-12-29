@@ -25,7 +25,7 @@ failed=false
 for test in "${tests[@]}"; do
 
     #make handles cleanup, and assembly
-    make "ASM=${test}"
+    make "ASM=${test}" MODE=fast-sim UVM=0
 
     build_log="./logs/build.log"
     sim_log="./logs/sim.log"

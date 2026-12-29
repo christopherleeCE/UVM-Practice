@@ -24,7 +24,6 @@
     halt
     .gap 0x300
 
-    #TODO
     mfc0 $s0, $13
     mfc0 $s1, $14
     add $zero, $zero, $zero
