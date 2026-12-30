@@ -34,7 +34,7 @@ class rf_coverage extends uvm_subscriber #(rf_transaction);
         }
 
         //mtc0 writes
-        cp_mtc0_addr: coverpoint trx.waddr iff(trx.mtc0_en && !trx.exception){
+        cp_mtc0_addr: coverpoint trx.waddr iff(!trx.wren_ && trx.mtc0_en){
             bins cause = {13};
             bins epc   = {14};
             bins other = {[0:12], [15:31]};
@@ -48,6 +48,9 @@ class rf_coverage extends uvm_subscriber #(rf_transaction);
             bins upper     = {[32'h0001_0000 : 32'hFFFF_FFFE]};
         }
 
+        cx_waddr_wdata: cross cp_waddr, cp_wdata;
+        cx_mtc0_addr_wdata: cross cp_mtc0_addr, cp_wdata;
+
         cp_byte_en: coverpoint trx.byte_en iff(!trx.wren_){
             bins byte_mask = {4'b0001};
             bins half_mask = {4'b0011};
@@ -55,19 +58,21 @@ class rf_coverage extends uvm_subscriber #(rf_transaction);
             bins other_mask = default;
         }
 
-        cp_jal:     coverpoint trx.jal;
-        cp_expn:    coverpoint trx.exception;
-        cp_wren_:   coverpoint trx.wren_;
-        cp_mfc0_en: coverpoint trx.mfc0_en;
-        cp_mtc0_en: coverpoint trx.mtc0_en;
+        cp_jal:     coverpoint trx.jal       {bins taken = {1};}
+        cp_expn:    coverpoint trx.exception {bins taken = {1};}
+        cp_wren_:   coverpoint trx.wren_     {bins taken = {1};}
+        cp_mfc0_en: coverpoint trx.mfc0_en   {bins taken = {1};}
+        cp_mtc0_en: coverpoint trx.mtc0_en   {bins taken = {1};}
 
         //this section could be done with two coverpoints,
         //pc_jal iff(jal) and pc_expn iff(expn)
         //but i just wanted to practice the syntax here
         cp_pc: coverpoint trx.pc_addr{
             bins zero   = {32'h0000_0000};
-            bins ones   = {32'hFFFF_FFFF};
-            bins others = {[32'h0000_0001 : 32'hFFFF_FFFE]};
+            bins max    = {32'hFFFF_FFFF};
+            bins max_m1 = {32'hFFFF_FFFE};
+            bins max_m2 = {32'hFFFF_FFFD};
+            bins others = {[32'h0000_0001 : 32'hFFFF_FFFC]};
         }
 
         //this creats cross for pc and jal, ignore if jal is zero

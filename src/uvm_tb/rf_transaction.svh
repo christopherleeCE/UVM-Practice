@@ -24,8 +24,8 @@ class rf_transaction extends uvm_sequence_item;
     constraint mxc0_onehot {!(mfc0_en && mtc0_en);}
 
     //byte en mostly valid be's but randomly will be nonvalid (rf should treat as 1111)
-    constraint valid_be{
-        byte_en dist {
+    constraint be_c{
+        byte_en dist{
             4'b1    := 3,
             4'b11   := 3,
             4'b1111 := 3,
@@ -33,7 +33,27 @@ class rf_transaction extends uvm_sequence_item;
         };
     };
 
-    constraint enables{
+    constraint wdata_c{
+        wdata dist{
+            32'h0000_0000                   :/ 20,
+            32'hFFFF_FFFF                   :/ 20,
+            [32'h0000_0001 : 32'h0000_00FF] :/ 20,
+            [32'h0000_0100 : 32'h0000_FFFF] :/ 20,
+            [32'h0001_0000 : 32'hFFFF_FFFE] :/ 20
+        };
+    };
+
+    constraint pc_c{
+        pc_addr dist{
+            32'h0000_0000                   :/ 20,
+            32'hFFFF_FFFF                   :/ 20,
+            32'hFFFF_FFFE                   :/ 20,
+            32'hFFFF_FFFD                   :/ 20,
+            [32'h0000_0001 : 32'hFFFF_FFFC] :/ 20
+        };
+    };
+
+    constraint enables_c{
         exception dist {0 := 9, 1 := 1};
         jal       dist {0 := 9, 1 := 1};
         mfc0_en   dist {0 := 9, 1 := 1};

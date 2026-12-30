@@ -7,15 +7,15 @@ GREEN='\033[32m'
 
 echo -e "${GREEN}\ngrep err${RESET}"
 echo -e "${GREEN}============================${RESET}"
-grep --color=always -i -n err ./logs/* || true
+grep --color=always -i -n err ./logs/build.log ./logs/sim.log || true
 
 echo -e "${GREEN}\ngrep warn${RESET}"
 echo -e "${GREEN}============================${RESET}"
-grep --color=always -i -n warn ./logs/* || true
+grep --color=always -i -n warn ./logs/build.log ./logs/sim.log || true
 
 echo -e "${GREEN}\ngrep fatal${RESET}"
 echo -e "${GREEN}============================${RESET}"
-grep --color=always -i -n fatal ./logs/* || true
+grep --color=always -i -n fatal ./logs/build.log ./logs/sim.log || true
 
 echo
 

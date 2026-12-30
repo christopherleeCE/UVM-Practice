@@ -1,6 +1,6 @@
 
-//TODO, coverage
-//TODO, where should timescale go in makefile
+
+
 module uvm_tb;
 
     import uvm_pkg::*;
