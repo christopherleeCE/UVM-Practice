@@ -11,6 +11,7 @@ SHELL		:= /bin/bash
 VERILATOR	:= verilator
 UVM_HOME	:= $(HOME)/src/uvm-verilator
 UVM			?= 0
+UVM_TEST	?= rf_test
 SEED 		?= $(shell date +%s)
 MODE		?= fast-compile
 COVERAGE	?= 0
@@ -96,7 +97,7 @@ $(SIM_EXE): $(SRC_FILES) $(HDR_FILES) $(GOLD_FILE) $(MAKEFILE) $(FLAGS_FILE) | $
 
 #check sim.exe rule, and mem init rules, if out of date rerun sim.exe
 run: $(SIM_EXE) $(ASM_DIR)/$(ASM)_i.txt $(ASM_DIR)/$(ASM)_d.txt $(ASM_DIR)/$(ASM)_l.txt | $(LOG_DIR)
-	./$(SIM_EXE) +FILE=$(ASM) +verilator+seed+$(SEED) +verilator+coverage+file+$(COV_FILE) +UVM_VERBOSITY=$(VERBOSITY) 2>&1 | tee $(LOG_DIR)/sim.log
+	./$(SIM_EXE) +FILE=$(ASM) +verilator+seed+$(SEED) +verilator+coverage+file+$(COV_FILE) +UVM_TESTNAME=$(UVM_TEST) +UVM_VERBOSITY=$(VERBOSITY) 2>&1 | tee $(LOG_DIR)/sim.log
 
 #only runs when called explicitly, runs lint
 lint: | $(LOG_DIR)

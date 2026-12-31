@@ -9,6 +9,24 @@ module uvm_tb;
     bit clk; //inits to zero
     always #10 clk = ~clk;
 
+    task test_reg();
+        fork
+            begin
+                rf_if.rst_ = 0;
+                rf_if.wren_ = 1;
+                #25 rf_if.rst_ = 1;
+            end
+            begin
+                uvm_config_db #(virtual rf_interface)::set(null, "uvm_test_top*", "vif", rf_if);
+                run_test();
+            end
+        join
+    endtask
+
+    task test_alu();
+        //do nothing for now
+    endtask
+
     rf_interface rf_if(clk);
 
     regfile dut(    .clk,
@@ -29,28 +47,22 @@ module uvm_tb;
     );
 
     initial begin
-        rf_if.rst_ = 0;
-        rf_if.wren_ = 1;
-        #25 rf_if.rst_ = 1;
-    end
-
-    initial begin
-        //configure handle
-        uvm_config_db #(virtual rf_interface)::set(null, "uvm_test_top*", "vif", rf_if);
-        run_test("rf_test");
-    end
-
-    initial begin
         `uvm_info("SEED", $sformatf("seed=%0d", $get_initial_random_seed), UVM_NONE)
         $dumpfile("logs/dump.fst");
         $dumpvars;
     end
 
-    /*
-    run_test("reg_test") instantiates reg_test, and UVM always names thetop-level test instance uvm_test_top, regardless of the class's actual name
-    reg_test owns m_top_env, a reg_env
-    reg_env owns agt, a reg_agent
-    reg_agent owns m_driver, the actual reg_driver instance asking for vif
-    */
+    initial begin
+        string testname;
+        if (!$value$plusargs("UVM_TEST=%s", testname))
+            testname = "rf_test";
+
+        //no wait for now
+        case(testname)
+            "rf_test":  test_reg();
+            "alu_test": test_alu(); //no defined for now
+
+        endcase
+    end
 
 endmodule
