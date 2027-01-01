@@ -89,9 +89,6 @@ class rf_coverage extends uvm_subscriber #(rf_transaction);
         cp_rdwr_r1: coverpoint(trx.r1_addr == trx.waddr) iff(!trx.wren_);
         cp_rdwr_r2: coverpoint(trx.r2_addr == trx.waddr) iff(!trx.wren_);
 
-
-        //TODO review these, add more maybe
-        // priority conflicts
         x_jal_mtc0:  cross cp_jal, cp_mtc0_en;
         x_expn_mtc0: cross cp_expn, cp_mtc0_en;
 
