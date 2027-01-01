@@ -3,8 +3,6 @@
 //anything connect, or class, or func that ends in _rst is generated from this
 `uvm_analysis_imp_decl(_rst)   // outside the class
 
-//TODO make sure read addr biases are set
-
 class rf_scoreboard extends uvm_scoreboard;
 
     `uvm_component_utils(rf_scoreboard)
