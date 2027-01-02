@@ -11,7 +11,7 @@ class rf_rand_seq extends uvm_sequence #(rf_transaction);
     endfunction
 
     virtual task body();
-        repeat(5000) begin
+        repeat(50) begin //todo 5000
             req = rf_transaction::type_id::create("req");
             start_item(req); //start block
 

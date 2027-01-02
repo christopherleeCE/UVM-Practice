@@ -1,4 +1,6 @@
 
+import cpu_pkg::*;
+
 //generates a class called uvm_analysis_imp_rst, which needs write_rst
 //anything connect, or class, or func that ends in _rst is generated from this
 `uvm_analysis_imp_decl(_rst)   // outside the class
@@ -11,9 +13,6 @@ class rf_scoreboard extends uvm_scoreboard;
     uvm_analysis_imp #(rf_transaction, rf_scoreboard) anl_imp;
     uvm_analysis_imp_rst #(bit, rf_scoreboard) rst_imp; // new("rst_imp", this)
 
-    `include "rtl/cpu_params.vh"
-    `include "rtl/nums.vh"
-    `include "rtl/regfile_params.vh"
 
     //these bits should init to zero, issue described in reg_monitor is non issue
     bit [BW-1:0] gen_regs [RF_EC-1:0];

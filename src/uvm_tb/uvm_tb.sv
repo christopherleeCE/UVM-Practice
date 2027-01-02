@@ -1,5 +1,6 @@
 
 
+import cpu_pkg::*;
 
 module uvm_tb;
 
@@ -24,12 +25,12 @@ module uvm_tb;
     endtask
 
     task test_alu();
-        //do nothing for now
+        uvm_config_db #(virtual alu_interface)::set(null, "uvm_test_top*", "vif", alu_if);
+        run_test();
     endtask
 
     rf_interface rf_if(clk);
-
-    regfile dut(    .clk,
+    regfile rf_dut(    .clk,
         .r1_data    (rf_if.r1_data),
         .r2_data    (rf_if.r2_data),
         .rst_       (rf_if.rst_),
@@ -46,6 +47,19 @@ module uvm_tb;
         .exception  (rf_if.exception)
     );
 
+    alu_interface alu_if(clk);
+    alu #(
+        .BW           (BW),
+        .ALU_OP_BW    (ALU_OP_BW),
+        .SHAMT_BW     (SHAMT_BW)
+    )alu_dut(
+        .data1        (alu_if.data1),
+        .data2        (alu_if.data2),
+        .alu_op       (alu_if.alu_op),
+        .shamt        (alu_if.shamt),
+        .alu_out      (alu_if.alu_out)
+    );
+
     initial begin
         `uvm_info("SEED", $sformatf("seed=%0d", $get_initial_random_seed), UVM_NONE)
         $dumpfile("logs/dump.fst");
@@ -54,13 +68,13 @@ module uvm_tb;
 
     initial begin
         string testname;
-        if (!$value$plusargs("UVM_TEST=%s", testname))
+        if (!$value$plusargs("UVM_TESTNAME=%s", testname))
             testname = "rf_test";
 
         //no wait for now
         case(testname)
             "rf_test":  test_reg();
-            "alu_test": test_alu(); //no defined for now
+            "alu_test": test_alu();
 
         endcase
     end

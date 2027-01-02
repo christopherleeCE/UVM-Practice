@@ -9,10 +9,15 @@ class alu_rand_seq extends uvm_sequence #(alu_transaction);
     endfunction
 
     virtual task body();
-        repeat(50) begin
+        repeat(50) begin //todo 5000
+            req = alu_transaction::type_id::create("req");
+            start_item(req); //start block
 
-            //TODO THIS
+            if (!req.randomize()) 
+                `uvm_error(get_type_name(), "Randomization failed")
 
+            `uvm_info(get_type_name(), $sformatf("Randomized:\n%s", req.sprint()), UVM_HIGH)
+            finish_item(req); //hand off to dut
         end
     endtask
 

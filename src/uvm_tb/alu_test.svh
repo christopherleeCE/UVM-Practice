@@ -25,12 +25,15 @@ class alu_test extends uvm_test;
 
     virtual task run_phase(uvm_phase phase);
         alu_rand_seq rand_seq = alu_rand_seq::type_id::create("rand_seq");
-        alu_fixed_seq sweep_seq = alu_fixed_seq::type_id::create("sweep_seq");
+        alu_fixed_seq fixed_seq = alu_fixed_seq::type_id::create("fixed_seq");
 
         phase.raise_objection(this);
 
-        //TODO THIS
+        `uvm_info("RUN_INFO", $sformatf("starting run"), UVM_HIGH)
+        rand_seq.start(env.agt.sqr);
+        fixed_seq.start(env.agt.sqr);
 
+        //wait for monitor to catch last tranaction
         repeat (2) @(posedge vif.clk);
         phase.drop_objection(this);
 

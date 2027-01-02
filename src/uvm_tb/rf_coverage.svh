@@ -40,7 +40,7 @@ class rf_coverage extends uvm_subscriber #(rf_transaction);
             bins other = {[0:12], [15:31]};
         }
 
-        cp_wdata: coverpoint trx.wdata iff (!trx.wren_){
+        cp_wdata: coverpoint trx.wdata iff(!trx.wren_){
             bins zero      = {32'h0000_0000};
             bins ones      = {32'hFFFF_FFFF};
             bins byte_only = {[32'h0000_0001 : 32'h0000_00FF]};
